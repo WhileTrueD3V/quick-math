@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick math study</title>
+<meta name="claude:search" content="A short online study: solve quick multiple-choice mental math problems against a timer and, before each one, say how likely you think you are to get it right. Ends with a bonus round you can stop whenever you like and a few questions. Anonymous; about five minutes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#121212,#eef0f6);--ink2:light-dark(#555b66,#a3a9b8);--blue:light-dark(#1240e0,#5b7cff);--zone:light-dark(#eef2ff,#141a33);--line:light-dark(#d9deea,#283050);--good:light-dark(#0a7d33,#3ccf6e);--bad:light-dark(#c62828,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:14px 20px;font:600 15px/1.2 "Space Grotesk",sans-serif;display:flex;justify-content:space-between;gap:12px}
+header span:last-child{opacity:.85;font-weight:500}
+main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+h1{font:600 clamp(32px,7vw,46px)/1.05 "Space Grotesk",sans-serif;margin:0 0 14px}
+h2{font:600 28px/1.1 "Space Grotesk",sans-serif;margin:0 0 12px}
+p{margin:0 0 14px}.muted{color:var(--ink2);font-size:15px}
+.zone{background:var(--zone);border-radius:14px;padding:18px 18px 8px;margin:18px 0}
+ul{padding-left:20px;margin:0 0 14px}li{margin:4px 0}
+button,select{font:600 17px/1 Inter,sans-serif;border-radius:12px;min-height:52px;cursor:pointer}
+button{background:var(--blue);color:#fff;border:0;padding:0 22px}
+button:disabled{opacity:.35;cursor:default}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select{width:100%;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:0 12px;font-weight:500}
+label.check{display:flex;gap:12px;align-items:flex-start;margin:12px 0;font-size:16px}
+label.check input{width:22px;height:22px;margin-top:2px;flex:none}
+.field{margin:14px 0}.field b{display:block;margin-bottom:6px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
+.problem{font:600 clamp(48px,14vw,76px)/1 "Space Grotesk",sans-serif;text-align:center;margin:26px 0 22px;letter-spacing:-.01em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts button{min-height:74px;font:600 30px/1 "Space Grotesk",sans-serif;background:var(--zone);color:var(--ink);border:2px solid var(--line)}
+.bar{height:10px;background:var(--zone);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--blue);width:100%}
+.fc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+.fc button{padding:0;min-height:64px;font:600 20px/1 "Space Grotesk",sans-serif;background:var(--zone);color:var(--ink);border:2px solid var(--line)}
+.fc button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.tally{font:600 22px/1.2 "Space Grotesk",sans-serif;background:var(--zone);border-radius:12px;padding:12px 16px;margin:0 0 16px;text-align:center}
+.fb{font:600 34px/1.2 "Space Grotesk",sans-serif;text-align:center;margin:60px 0 10px}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.prog{font-size:14px;color:var(--ink2);text-align:center;margin-bottom:6px}
+textarea{width:100%;height:110px;font:13px/1.4 ui-monospace,monospace;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--zone);color:var(--ink)}
+a.big{display:flex;align-items:center;justify-content:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;border-radius:12px;min-height:60px;font-size:19px;margin:16px 0}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.stat div{background:var(--zone);border-radius:12px;padding:14px}.stat b{display:block;font:600 32px/1 "Space Grotesk",sans-serif;margin-top:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><span>Quick math study</span><span id="hdr">About 5 minutes</span></header>
+<main id="app">
+  <h1>How do people judge their own performance?</h1>
+  <p>Loading…</p>
+</main>
+<script>
+{
+const SUBMIT_URL = /workers\.dev$|pages\.dev$/.test(location.hostname) ? '/api/submit' : '';
+const EXEC_URL = /github\.io$/.test(location.hostname) ? 'https://script.google.com/macros/s/AKfycbxdigzR9EKkq_ySUnsfMdqeB3eajWErf7qAwBKONjQOZ1ofkzhNv24NskUaO6nfN2_W/exec' : '';
+const GAS = () => window.google && google.script && google.script.run;   // served by Google Apps Script: rows go straight into the Google Sheet
+const N_PRACTICE = 3, N_MAIN = 24, N_BONUS = 20, LIMIT_MS = 6000, FC = [10, 30, 50, 70, 90];
+const app = document.getElementById('app'), hdr = document.getElementById('hdr');
+const S = { id: Math.random().toString(36).slice(2, 8), group: Math.random() < 0.5 ? 'T' : 'N', trials: [], t0: Date.now(), hidden: 0, info: {} };
+document.addEventListener('visibilitychange', () => { if (document.hidden) S.hidden++; });
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function makeProblem(d) {
+  let txt, ans, near;
+  if (d === 0) {
+    if (Math.random() < .5) { const a = R(3, 9), b = R(3, 9); txt = `${a} × ${b}`; ans = a * b; near = [ans + a, ans - b, ans + 1]; }
+    else { const a = R(12, 79), b = R(3, 9); txt = `${a} + ${b}`; ans = a + b; near = [ans + 1, ans - 1, ans + 10]; }
+  } else if (d === 1) {
+    if (Math.random() < .5) { let a, b; do { a = R(25, 89); b = R(15, 69); } while ((a % 10) + (b % 10) < 10); txt = `${a} + ${b}`; ans = a + b; near = [ans - 10, ans + 10, ans - 1]; }
+    else { let a, b; do { a = R(41, 98); b = R(15, 59); } while ((a % 10) >= (b % 10) || a - b < 6); txt = `${a} − ${b}`; ans = a - b; near = [ans + 10, ans - 10, ans + 2]; }
+  } else {
+    if (Math.random() < .5) { const a = R(23, 89), b = R(4, 9); txt = `${a} × ${b}`; ans = a * b; near = [ans + 10, ans - b, ans + 2]; }
+    else { const a = R(14, 49), b = R(23, 58), c = R(16, 39); txt = `${a} + ${b} + ${c}`; ans = a + b + c; near = [ans + 10, ans - 10, ans + 1]; }
+  }
+  const opts = [ans]; for (const n of near) if (n > 0 && !opts.includes(n)) opts.push(n);
+  while (opts.length < 4) { const n = ans + R(-12, 12); if (n > 0 && !opts.includes(n)) opts.push(n); }
+  return { txt, ans, opts: shuffle(opts) };
+}
+const view = html => { app.innerHTML = html; window.scrollTo(0, 0); const f = app.querySelector('[autofocus]'); if (f) f.focus(); };
+const $ = id => document.getElementById(id);
+const tallyHTML = (ph) => {
+  if (S.group !== 'T') return '';
+  const done = S.trials.filter(t => t.ph === ph); const ok = done.filter(t => t.o === 1).length;
+  if (ph === 2) { const sc = done.reduce((s, t) => s + (t.o === 1 ? 1 : -1), 0); return `<div class="tally">Bonus score so far: ${sc >= 0 ? '+' : ''}${sc} &nbsp;(${ok} of ${done.length} right)</div>`; }
+  return `<div class="tally">So far: ${ok} of ${done.length} correct</div>`;
+};
+
+/* ---------- screens ---------- */
+function welcome() {
+  view(`<h1>How good are you at quick math?</h1>
+  <p>Solve quick mental math problems against a timer and say how you think you're doing. <b>About 5 minutes</b>, phone or computer. Please do it alone, no calculator or paper.</p>
+  <div class="field"><b>Your age</b><select id="age"><option value="">Choose…</option><option value="1">Under 16</option><option value="2">16–17</option><option value="3">18–24</option><option value="4">25–44</option><option value="5">45 or older</option></select></div>
+  <div class="field"><b>Gender <span class="muted">(optional)</span></b><select id="gender"><option value="0">Prefer not to say</option><option value="1">Female</option><option value="2">Male</option><option value="3">Other</option></select></div>
+  <p class="muted">Anonymous: no name or email. By starting you agree your answers can be used, as group averages, in a school science project.</p>
+  <button id="go" disabled>Start</button>`);
+  $('age').addEventListener('change', () => { $('go').disabled = !$('age').value; });
+  $('go').onclick = () => { S.info.age = $('age').value; S.info.gender = $('gender').value; instructions(); };
+}
+function instructions() {
+  view(`<h2>How it works</h2>
+  <div class="zone"><ul>
+    <li>Each problem has <b>4 choices</b> and <b>6 seconds</b>. Running out of time counts as wrong.</li>
+    <li>Problems are a random mix of easy, medium and hard.</li>
+    <li><b>Before each problem</b>, tap how likely you think you are to get <b>the next one</b> right.</li>
+    <li>Answer as fast and accurately as you can. There's no trick.</li></ul></div>
+  <p>First, 3 practice problems.</p><button id="go" autofocus>Start practice</button>`);
+  $('go').onclick = () => runBlock(0, N_PRACTICE, mainIntro);
+}
+function mainIntro() {
+  hdr.textContent = 'Practice done';
+  view(`<h2>Practice done</h2><p>Now the real part: <b>${N_MAIN} problems</b>. Before each one, tap your chance of getting it right.</p>
+  <p class="muted">10% = very unlikely · 50% = coin flip · 90% = almost sure</p><button id="go" autofocus>Begin</button>`);
+  $('go').onclick = () => runBlock(1, N_MAIN, bonusIntro);
+}
+function bonusIntro() {
+  hdr.textContent = 'Bonus round';
+  view(`<h2>Bonus round</h2>
+  <div class="zone"><ul>
+    <li><b>+1 point</b> for each right answer, <b>−1 point</b> for each wrong or too slow.</li>
+    <li>You can do up to ${N_BONUS} more, and you can <b>stop whenever you want</b>.</li>
+    <li>Try to finish with the highest bonus score you can. ${S.group === 'T' ? '' : 'You\'ll see your score at the end.'}</li></ul></div>
+  <button id="go" autofocus>Start bonus round</button>`);
+  $('go').onclick = () => runBlock(2, N_BONUS, questions);
+}
+function runBlock(ph, n, next) {
+  let k = 0;
+  const step = () => {
+    if (k >= n) return next();
+    hdr.textContent = ph === 0 ? `Practice ${k + 1} of ${n}` : ph === 1 ? `Problem ${k + 1} of ${n}` : `Bonus ${k + 1} of up to ${n}`;
+    if (ph === 0) return ask(ph, 0, 0, () => { k++; step(); });
+    forecast(ph, k, f => {
+      if (f === 'stop') { S.stopped = 1; return next(); }
+      ask(ph, f.v, f.rt, () => { k++; step(); });
+    });
+  };
+  step();
+}
+function forecast(ph, k, cb) {
+  const prog = ph === 1 ? `Problem ${k + 1} of ${N_MAIN}` : `Bonus question ${k + 1}`;
+  view(`<div class="prog">${prog}</div>${tallyHTML(ph)}
+  <h2>How likely are you to get the next one right?</h2>
+  <div class="fc" id="fc">${FC.map((v, i) => `<button data-i="${i + 1}" aria-label="${v} percent">${v}%</button>`).join('')}</div>
+  <div class="ends"><span>Very unlikely</span><span>Almost sure</span></div>
+  ${ph === 2 ? `<div class="row" style="margin-top:22px"><button id="nx" disabled>Next question</button><button class="ghost" id="st">Stop bonus round</button></div>` : ''}`);
+  const t = performance.now(); let chosen = 0;
+  app.querySelectorAll('#fc button').forEach(b => b.onclick = () => {
+    chosen = +b.dataset.i;
+    if (ph === 1) return cb({ v: chosen, rt: performance.now() - t });
+    app.querySelectorAll('#fc button').forEach(x => x.classList.toggle('on', x === b)); $('nx').disabled = false;
+  });
+  if (ph === 2) {
+    $('nx').onclick = () => cb({ v: chosen, rt: performance.now() - t });
+    $('st').onclick = () => { S.stopF = chosen; cb('stop'); };
+  }
+}
+function ask(ph, f, frt, done) {
+  const d = R(0, 2), P = makeProblem(d);
+  view(`<div class="bar"><i id="bar"></i></div><div class="problem">${P.txt}</div>
+  <div class="opts">${P.opts.map(o => `<button data-v="${o}">${o}</button>`).join('')}</div>`);
+  const t0 = performance.now(); let over = false, raf;
+  const finish = (o, picked) => {
+    if (over) return; over = true; cancelAnimationFrame(raf);
+    const rt = Math.min(performance.now() - t0, LIMIT_MS);
+    S.trials.push({ ph, d, o, f, rt, frt, p: P.txt });
+    view(`<div class="fb ${o === 1 ? 'good' : 'bad'}">${o === 1 ? '✓ Correct' : o === 2 ? '✗ Too slow' : '✗ Wrong'}</div>
+      <p style="text-align:center" class="muted">${P.txt} = ${P.ans}</p>`);
+    setTimeout(done, 1000);
+  };
+  app.querySelectorAll('.opts button').forEach(b => b.onclick = () => finish(+b.dataset.v === P.ans ? 1 : 0));
+  const tick = () => { const e = performance.now() - t0; const bar = $('bar'); if (bar) bar.style.width = Math.max(0, 100 - e / LIMIT_MS * 100) + '%';
+    if (e >= LIMIT_MS) return finish(2); raf = requestAnimationFrame(tick); };
+  raf = requestAnimationFrame(tick);
+}
+function questions() {
+  hdr.textContent = 'Last step';
+  const q = (id, label, opts) => `<div class="field"><b>${label}</b><select id="${id}"><option value="">Choose…</option>${opts.map((o, i) => `<option value="${i + 1}">${o}</option>`).join('')}</select></div>`;
+  view(`<h2>A few quick questions</h2>
+  ${q('q1', 'How often do you play chess or other competitive games online?', ['Never', 'A few times a year', 'Monthly', 'Weekly', 'Most days'])}
+  ${q('q2', 'How often do you study or practise with apps or websites?', ['Never', 'A few times a year', 'Monthly', 'Weekly', 'Most days'])}
+  ${q('q3', 'When you are studying or playing, what usually makes you decide to stop?', ['How the last game or question went', 'How the whole session has gone', 'Feeling tired or bored', 'Running out of time / something else to do', 'Other'])}
+  ${q('q4', 'In the bonus round, what mostly decided when you stopped (or kept going)?', ['How my last answers went', 'How I was doing overall', 'I got tired or bored', 'I wanted to finish all of them', 'Other'])}
+  ${q('q5', 'Did you use a calculator or paper? (Honest answers help; nothing happens either way.)', ['No', 'Yes, sometimes', 'Yes, mostly'])}
+  ${q('q6', 'How much attention did you give the task?', ['Full attention', 'Mostly', 'Not much'])}
+  <button id="go" disabled>Finish</button>`);
+  const ids = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+  ids.forEach(i => $(i).addEventListener('change', () => { $('go').disabled = ids.some(j => !$(j).value); }));
+  $('go').onclick = () => { ids.forEach(i => S.info[i] = $(i).value); finish(); };
+}
+const b36 = (x, w) => Math.max(0, Math.min(36 ** w - 1, Math.round(x))).toString(36).padStart(w, '0');
+function encode() {
+  const dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'm' : 'd';
+  const head = ['q3', S.id, S.group, S.info.age, S.info.gender, S.info.q1, S.info.q2, S.info.q3, S.info.q4, S.info.q5, S.info.q6, dev,
+    Math.round((Date.now() - S.t0) / 1000), S.hidden, S.stopped ? 1 : 0, S.stopF || 0].join('.');
+  // each trial: phase, difficulty, outcome(1 right,0 wrong,2 slow), forecast(0-5), answer time (2 chars, 0.1 s), forecast time (2 chars, 0.1 s)
+  return head + '~' + S.trials.map(t => `${t.ph}${t.d}${t.o}${t.f}${b36(t.rt / 100, 2)}${b36(t.frt / 100, 2)}`).join('');
+}
+function finish() {
+  const code = encode(); const main = S.trials.filter(t => t.ph === 1), bon = S.trials.filter(t => t.ph === 2);
+  const acc = Math.round(100 * main.filter(t => t.o === 1).length / main.length);
+  const sc = bon.reduce((s, t) => s + (t.o === 1 ? 1 : -1), 0);
+  hdr.textContent = 'Done';
+  const summary = { code, group: S.group, age: S.info.age, gender: S.info.gender, accuracy: acc, bonus: sc, bonus_questions: bon.length,
+                    minutes: Math.round((Date.now() - S.t0) / 6000) / 10 };
+  if (!SUBMIT_URL && !GAS() && !EXEC_URL) {
+    view(`<h2>Preview finished</h2>
+    <div class="stat"><div>Accuracy<b>${acc}%</b></div><div>Bonus score<b>${sc >= 0 ? '+' : ''}${sc}</b></div></div>
+    <p>This is the preview copy, so nothing was saved. The shared version saves answers automatically.</p>
+    <textarea id="code" readonly></textarea>`);
+    $('code').value = code; return;
+  }
+  view(`<h2 id="ttl">Saving your answers…</h2>
+  <div class="stat"><div>Accuracy<b>${acc}%</b></div><div>Bonus score<b>${sc >= 0 ? '+' : ''}${sc}</b></div></div>
+  <p id="msg" class="muted">Please keep this page open for a moment.</p>
+  <div id="fallback" hidden><button id="retry">Try again</button></div>
+  <p class="muted" style="margin-top:18px">Thank you for taking part! Please don't tell others what the study measured until they've done it.</p>`);
+  const ok = () => { $('ttl').textContent = 'Saved. Thank you!'; $('msg').textContent = 'Your answers were recorded. You can close this page.'; $('fallback').hidden = true; };
+  const fail = () => { $('ttl').textContent = "Couldn't save your answers"; $('msg').textContent = 'Check your connection and press Try again.'; $('fallback').hidden = false; };
+  const send = async () => {
+    $('ttl').textContent = 'Saving your answers…';
+    if (GAS()) return google.script.run.withSuccessHandler(ok).withFailureHandler(fail).submit(summary);
+    if (EXEC_URL) {   // GitHub Pages copy: post to the Google Apps Script inbox (no Google sign-in involved)
+      try { await fetch(EXEC_URL, { method: 'POST', mode: 'no-cors', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(summary) }); ok(); } catch (e) { fail(); }
+      return;
+    }
+    try { const r = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(summary) }); if (!r.ok) throw 0; ok(); } catch (e) { fail(); }
+  };
+  $('retry').onclick = send; send();
+}
+welcome();
+}
+</script>
+</body>
+</html>
