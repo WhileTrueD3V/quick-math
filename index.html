@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quick math study</title>
-<meta name="claude:search" content="A short online study: solve quick multiple-choice mental math problems against a timer and, before each one, say how likely you think you are to get it right. Ends with a bonus round you can stop whenever you like and a few questions. Anonymous; about five minutes.">
+<title>Quick Math Challenge</title>
+<meta name="claude:search" content="A quick game: solve quick multiple-choice mental math problems against a timer and, before each one, say how likely you think you are to get it right. Ends with a bonus round you can stop whenever you like and a few questions. Anonymous; about five minutes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ a.big{display:flex;align-items:center;justify-content:center;background:var(--bl
 </style>
 </head>
 <body>
-<header><span>Quick math study</span><span id="hdr">About 5 minutes</span></header>
+<header><span>Quick Math Challenge</span><span id="hdr">About 5 minutes</span></header>
 <main id="app">
   <h1>How do people judge their own performance?</h1>
   <p>Loading…</p>
@@ -109,13 +109,14 @@ function welcome() {
   <p>Solve quick mental math problems against a timer and say how you think you're doing. <b>About 5 minutes</b>, phone or computer. Please do it alone, no calculator or paper.</p>
   <p><b>Please only start if you can finish it in one go.</b> Unfinished answers can't be used properly.</p>
   <div class="field"><b>Your age</b><select id="age"><option value="">Choose…</option><option value="1">Under 16</option><option value="2">16–17</option><option value="3">18–24</option><option value="4">25–44</option><option value="5">45 or older</option></select></div>
+  <div class="field"><b>How good are you at mental math, compared with most people your age?</b><select id="selfm"><option value="">Choose…</option><option value="1">Much worse</option><option value="2">A bit worse</option><option value="3">About average</option><option value="4">A bit better</option><option value="5">Much better</option></select></div>
   <div class="field"><b>Right now you feel</b><select id="tired"><option value="">Choose…</option><option value="1">Wide awake</option><option value="2">OK</option><option value="3">A bit tired</option><option value="4">Very tired</option></select></div>
   <div class="field"><b>Gender <span class="muted">(optional)</span></b><select id="gender"><option value="0">Prefer not to say</option><option value="1">Female</option><option value="2">Male</option><option value="3">Other</option></select></div>
   <p class="muted">Anonymous: no name or email. By starting you agree your answers can be used, as group averages, in a school science project.</p>
   <button id="go" disabled>Start</button>`);
-  const chk = () => { $('go').disabled = !$('age').value || !$('tired').value; };
-  $('age').addEventListener('change', chk); $('tired').addEventListener('change', chk);
-  $('go').onclick = () => { S.info.age = $('age').value; S.info.gender = $('gender').value; S.info.tired = $('tired').value; lsSet('qm_started', '1'); instructions(); };
+  const chk = () => { $('go').disabled = !$('age').value || !$('tired').value || !$('selfm').value; };
+  ['age', 'tired', 'selfm'].forEach(i => $(i).addEventListener('change', chk));
+  $('go').onclick = () => { S.info.age = $('age').value; S.info.gender = $('gender').value; S.info.tired = $('tired').value; S.info.selfm = $('selfm').value; lsSet('qm_started', '1'); instructions(); };
 }
 function instructions() {
   view(`<h2>How it works</h2>
@@ -230,7 +231,7 @@ function encode(status) {
   const I = S.info, dev = (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) ? 'm' : 'd';
   const head = ['q3', S.id, S.group, I.age || 0, I.gender || 0, I.q1 || 0, I.q2 || 0, I.q3 || 0, I.q4 || 0, I.q5 || 0, I.q6 || 0, dev,
     Math.round((Date.now() - S.t0) / 1000), S.hidden, S.stopped ? 1 : 0, S.stopF || 0,
-    'v5', S.tz + 720, S.lhour, S.wday, S.repeat, status, I.tired || 0, S.cc, I.q7 || 0, I.q8 || 0, I.q9 || 0, S.src, I.who || 0].join('.');
+    'v5', S.tz + 720, S.lhour, S.wday, S.repeat, status, I.tired || 0, S.cc, I.q7 || 0, I.q8 || 0, I.q9 || 0, S.src, I.who || 0, I.selfm || 0].join('.');
     // status 1 = finished, 0 = left before the end; cc = % check 1 passed / 2 failed / 0 not reached
   // each trial (10 chars): phase, difficulty, outcome(1 right,0 wrong,2 slow), forecast(0-5), answer time (2, 0.1 s), forecast/decision time (2, 0.1 s),
   // which answer button (0-3, 9 = none), left the page during this trial (0/1)
