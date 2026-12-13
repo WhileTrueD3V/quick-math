@@ -113,6 +113,7 @@ function welcome() {
   <div class="field"><b>Right now you feel</b><select id="tired"><option value="">Choose…</option><option value="1">Wide awake</option><option value="2">OK</option><option value="3">A bit tired</option><option value="4">Very tired</option></select></div>
   <div class="field"><b>Gender <span class="muted">(optional)</span></b><select id="gender"><option value="0">Prefer not to say</option><option value="1">Female</option><option value="2">Male</option><option value="3">Other</option></select></div>
   <p class="muted">Anonymous: no name or email. By starting you agree your answers can be used, as group averages, in a school science project.</p>
+  ${S.src === 50 ? '<p class="muted">P.S: This survey contains Karma to get free survey responses at SurveySwap.io</p>' : ''}
   <button id="go" disabled>Start</button>`);
   const chk = () => { $('go').disabled = !$('age').value || !$('tired').value || !$('selfm').value; };
   ['age', 'tired', 'selfm'].forEach(i => $(i).addEventListener('change', chk));
