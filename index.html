@@ -208,6 +208,10 @@ function ask(ph, f, frt, done) {
     if (e >= LIMIT_MS) return finish(2, 9); raf = requestAnimationFrame(tick); };
   raf = requestAnimationFrame(tick);
 }
+const WHO_LIST = () => S.src === 50
+  ? [[16, 'Chess player'], [32, 'Play video or online games'], [128, 'Student'], [64, 'None of these']]
+  : [[1, 'Relative of Dash'], [2, 'Friend of Dash'], [4, 'Go to school with Dash'], [8, 'Friend or family of someone Dash knows'], [16, 'Chess player'], [32, 'Play video or online games'], [64, 'Other']];
+const WHO_OPTS = () => WHO_LIST().map(([v, w]) => `<label class="ck"><input type="checkbox" value="${v}"> ${w}</label>`).join('');
 function questions() {
   hdr.textContent = 'Last step';
   const q = (id, label, opts) => `<div class="field"><b>${label}</b><select id="${id}"><option value="">Choose…</option>${opts.map((o, i) => `<option value="${i + 1}">${o}</option>`).join('')}</select></div>`;
@@ -221,7 +225,7 @@ function questions() {
   ${q('q7', 'Before starting, did you know what this study was testing?', ['No', 'A little', 'Yes'])}
   ${q('q8', 'How much did you care about getting a high bonus score?', ['A lot', 'Some', 'Not much'])}
   ${q('q9', 'Which fits you best?', ['I enjoy math', 'Math is OK', 'I dislike math', 'Math makes me nervous'])}
-  <div class="field"><b>Which describe you? <span class="muted">(check all that apply)</span></b><div id="who"><label class="ck"><input type="checkbox" value="1"> Relative of Dash</label><label class="ck"><input type="checkbox" value="2"> Friend of Dash</label><label class="ck"><input type="checkbox" value="4"> Go to school with Dash</label><label class="ck"><input type="checkbox" value="8"> Friend or family of someone Dash knows</label><label class="ck"><input type="checkbox" value="16"> Chess player</label><label class="ck"><input type="checkbox" value="32"> Play video or online games</label><label class="ck"><input type="checkbox" value="64"> Other</label></div></div>
+  <div class="field"><b>Which describe you? <span class="muted">(check all that apply)</span></b><div id="who">${WHO_OPTS()}</div></div>
   <button id="go" disabled>Finish</button>`);
   const ids = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9'];
   const who = () => [...app.querySelectorAll('#who input:checked')].reduce((m, x) => m | +x.value, 0);
